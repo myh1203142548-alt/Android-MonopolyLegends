@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>环球大富翁 (Monopoly Legends) — Android 原生离线与局域网联机大富翁</title>
+  <meta name="description" content="一款基于 Kotlin + Jetpack Compose 打造的 Android 原生大富翁游戏，支持 2–4 人人机/同屏对战、多槽位残局与五大经典残局闯关、局域网/热点直连与四通道跨机同步。" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #111827;
+      --accent-hover: #374151;
+      --badge-bg: #f3f4f6;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 40px 20px 72px;
+    }
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 32px;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .badge {
+      background: var(--badge-bg);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 40px);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .subtitle {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--badge-bg);
+    }
+    .meta-note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    section {
+      margin-bottom: 36px;
+    }
+    h2 {
+      font-size: 22px;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+    .grid-features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .shot {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .shot img {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #f3f4f6;
+    }
+    .shot figcaption {
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+    .checksum-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .checksum-box code {
+      display: block;
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f3f4f6;
+      color: #111827;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      overflow-x: auto;
+      word-break: break-all;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    footer a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badges">
+        <span class="badge">v1.0.0</span>
+        <span class="badge">Android 7.0+ (API 24–35)</span>
+        <span class="badge">Kotlin + Jetpack Compose</span>
+        <span class="badge">离线单机 · 局域网联机 · MIT 开源</span>
+      </div>
+      <h1>环球大富翁 (Monopoly Legends)</h1>
+      <p class="subtitle">
+        一款基于 Kotlin 与 Jetpack Compose 打造的 Android 原生大富翁游戏，支持 2–4 人人机对战与同屏混战、多槽位残局继续与五大经典残局闯关、同一局域网 / 手机热点多人实时直连，以及四通道跨机存档保存与同步。
+      </p>
+      <div class="actions">
+        <a id="btn-release" class="btn btn-primary" href="../大富翁.apk">下载 v1.0.0 安装包 (Release)</a>
+        <a id="btn-apk" class="btn btn-secondary" href="../大富翁.apk">直接下载 大富翁.apk</a>
+        <a id="btn-repo" class="btn btn-secondary" href="../README.md">查看 GitHub 源码</a>
+      </div>
+      <p class="meta-note">已签名正式版 APK · 约 10.6 MB · 无广告、无统计 SDK、无需账号</p>
+    </header>
+
+    <section>
+      <h2>核心特性</h2>
+      <div class="grid-features">
+        <div class="card">
+          <h3>28 格环形棋盘与五大战术道具</h3>
+          <p>涵盖六大商业街区（集齐同色垄断过路费 +50% 并获远程加盖特权）、交通枢纽、水电公用事业与中央奖池，内置遥控骰子、路障卡、免租护盾、财神赐福与出狱许可。</p>
+        </div>
+        <div class="card">
+          <h3>三档策略 AI 与同屏混战</h3>
+          <p>支持 2–4 人自由混搭真人与三档 AI（谨慎散户 / 稳健开发商 / 华尔街大亨），可选双骰经典或单骰快节奏、起始资金与回合上限或无限淘汰。</p>
+        </div>
+        <div class="card">
+          <h3>多槽位残局池与五大经典残局</h3>
+          <p>最多自动归档 20 局未完残局防覆盖，支持调参续玩与终局加时；内置 5 关精选残局闯关、随机残局工坊与 <code>DFWBAK1:</code> 残局码即贴即玩。</p>
+        </div>
+        <div class="card">
+          <h3>局域网 / 热点 2–4 人零服务器直连</h3>
+          <p>同一 Wi-Fi 或手机热点下支持 UDP 自动发现（39689）与 IP 直连（39688），支持 AI 补位、残局联机续战、延迟检测与断线自动托管。</p>
+        </div>
+        <div class="card">
+          <h3>四通道跨机存档保存与同步</h3>
+          <p>支持 <code>DFWBAK1:</code> 压缩迁移码、SAF <code>.json</code> 文件导出分享、局域网双机一键直传与可选 WebDAV / HTTP 跨网同步，全量附带 SHA-256 校验与智能合并。</p>
+        </div>
+        <div class="card">
+          <h3>隐私友好与最小权限</h3>
+          <p>无内置远程服务器，不申请位置权限或运行时存储权限；仅声明局域网通信（及可选自配 WebDAV）与触感震动所需的普通权限。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>界面预览</h2>
+      <div class="gallery">
+        <figure class="shot">
+          <img src="screenshots/home.png" alt="首页与功能入口" loading="lazy" />
+          <figcaption>首页与功能入口</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/game_board.png" alt="28 格环形棋盘对局" loading="lazy" />
+          <figcaption>28 格环形棋盘对局</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/endgame_scenarios.png" alt="经典残局闯关" loading="lazy" />
+          <figcaption>经典残局闯关</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/endgame_multi_slots.png" alt="多槽位未完残局续玩" loading="lazy" />
+          <figcaption>多槽位未完残局续玩</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/lan_lobby.png" alt="局域网与热点联机大厅" loading="lazy" />
+          <figcaption>局域网 / 热点联机大厅</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/cross_device_sync.png" alt="跨机保存与同步中心" loading="lazy" />
+          <figcaption>跨机保存与同步中心</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>安装包完整性校验 (SHA-256)</h2>
+      <div class="checksum-box">
+        安装前可核对 <code>大富翁.apk</code> 的 SHA-256 校验值，确保文件完整未被篡改：
+        <code>59d9b427d3d3f5fe2be0759f13a07e8dcfffb118e140b204675359fb38a80678  大富翁.apk</code>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        环球大富翁 (Monopoly Legends) ·
+        <a id="footer-repo" href="../README.md">GitHub 仓库</a> ·
+        <a id="footer-license" href="../LICENSE">MIT License</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var host = window.location.hostname || "";
+      if (host.endsWith(".github.io")) {
+        var owner = host.slice(0, -".github.io".length);
+        var parts = window.location.pathname.split("/").filter(Boolean);
+        var repo = parts[0];
+        if (owner && repo) {
+          var ghBase = "https://" + "github.com/" + owner + "/" + repo;
+          var rawBase = "https://" + "raw.githubusercontent.com/" + owner + "/" + repo + "/main/";
+          document.getElementById("btn-release").href = ghBase + "/releases/tag/v1.0.0";
+          document.getElementById("btn-apk").href = rawBase + encodeURIComponent("大富翁.apk");
+          document.getElementById("btn-repo").href = ghBase;
+          document.getElementById("footer-repo").href = ghBase;
+          document.getElementById("footer-license").href = ghBase + "/blob/main/LICENSE";
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
