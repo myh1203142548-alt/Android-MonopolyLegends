@@ -1,0 +1,3 @@
+-keep class com.antigravity.monopoly.model.** { *; }
+-keep class com.antigravity.monopoly.data.** { *; }
+-keep class com.antigravity.monopoly.lan.** { *; }
